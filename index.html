@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Builder</title>
+<meta name="description" content="Type your details once, get a clean, downloadable resume. Free, no sign-up, nothing stored on a server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">&#9998;</span>
+    <div class="brand-text">
+      <span class="brand-name">Resume Builder</span>
+      <span class="brand-tag">TYPE ONCE. GET A CLEAN COPY.</span>
+    </div>
+  </div>
+  <nav class="topbar-actions">
+    <a class="btn btn-ghost" href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer">Built for Digital Heroes</a>
+    <button class="btn btn-primary" id="downloadBtn" type="button">Download PDF</button>
+  </nav>
+</header>
+
+<div class="view-toggle" role="tablist" aria-label="Switch view">
+  <button class="toggle-btn active" data-view="edit" type="button">Edit</button>
+  <button class="toggle-btn" data-view="preview" type="button">Preview</button>
+</div>
+
+<main class="workspace">
+  <section class="pane pane-edit" id="paneEdit">
+    <p class="status-line" id="statusLine">0 of 4 core sections complete</p>
+
+    <form id="resumeForm">
+      <fieldset class="card">
+        <p class="eyebrow">Profile</p>
+        <div class="row-2">
+          <div class="field"><label for="p-name">Full name <span class="req">*</span></label>
+            <input type="text" id="p-name" placeholder="e.g. Uday Chaudhary" required></div>
+          <div class="field"><label for="p-title">Role you're applying for</label>
+            <input type="text" id="p-title" placeholder="e.g. Frontend Developer"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="p-email">Email <span class="req">*</span></label>
+            <input type="email" id="p-email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="p-phone">Phone</label>
+            <input type="tel" id="p-phone" placeholder="+91 90000 00000"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="p-location">Location</label>
+            <input type="text" id="p-location" placeholder="e.g. Aligarh, India"></div>
+          <div class="field"><label for="p-links">LinkedIn / portfolio / GitHub</label>
+            <input type="text" id="p-links" placeholder="e.g. linkedin.com/in/you"></div>
+        </div>
+        <div class="field"><label for="p-summary">Summary</label>
+          <textarea id="p-summary" placeholder="Two lines on who you are and what you're looking for. Name the stack, the role, the kind of team."></textarea></div>
+      </fieldset>
+
+      <fieldset class="card">
+        <p class="eyebrow">Experience</p>
+        <div class="entries" id="expEntries"></div>
+        <button type="button" class="btn-add" id="addExp">+ Add experience</button>
+      </fieldset>
+
+      <fieldset class="card">
+        <p class="eyebrow">Education</p>
+        <div class="entries" id="eduEntries"></div>
+        <button type="button" class="btn-add" id="addEdu">+ Add education</button>
+      </fieldset>
+
+      <fieldset class="card">
+        <p class="eyebrow">Skills</p>
+        <div class="field"><label for="p-skills">Comma-separated</label>
+          <textarea id="p-skills" placeholder="e.g. JavaScript, React, Tailwind, Figma, Git"></textarea></div>
+      </fieldset>
+
+      <fieldset class="card">
+        <p class="eyebrow">Projects <span class="opt">optional</span></p>
+        <div class="entries" id="projEntries"></div>
+        <button type="button" class="btn-add" id="addProj">+ Add project</button>
+      </fieldset>
+
+      <fieldset class="card">
+        <p class="eyebrow">Certifications <span class="opt">optional</span></p>
+        <div class="entries" id="certEntries"></div>
+        <button type="button" class="btn-add" id="addCert">+ Add certification</button>
+      </fieldset>
+    </form>
+  </section>
+
+  <section class="pane pane-preview" id="panePreview">
+    <div class="desk-surface">
+      <div class="sheet-wrap">
+        <svg class="paperclip" viewBox="0 0 40 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M16 8 V46 a8 8 0 0 0 16 0 V12" stroke="#9AA0A6" stroke-width="4" stroke-linecap="round"/>
+          <path d="M24 8 V42 a4 4 0 0 1 -8 0 V18" stroke="#B7BCC1" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+        <div class="sheet" id="sheet">
+          <div id="sheetContent"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Built by <strong id="devName">UDAY CHAUDHARY</strong> &mdash; <a id="devEmail" href="mailto:udaychaudhary222@gmail.com">udaychaudhary222@gmail.com</a></span>
+  <span class="footer-note">No login. No tracking. Everything stays in this browser tab.</span>
+</footer>
+
+<!-- ===== Repeatable entry templates ===== -->
+<template id="expTemplate">
+  <div class="entry">
+    <button type="button" class="entry-remove">remove &times;</button>
+    <div class="row-2">
+      <div class="field"><label>Role<input type="text" class="f-role" placeholder="e.g. Frontend Developer"></label></div>
+      <div class="field"><label>Company<input type="text" class="f-company" placeholder="e.g. Northwind Labs"></label></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Location<input type="text" class="f-loc" placeholder="e.g. Remote / Bengaluru"></label></div>
+      <div class="field">
+        <label>Start date<input type="text" class="f-start" placeholder="e.g. Jan 2023"></label>
+        <label>End date<input type="text" class="f-end" placeholder="e.g. Dec 2024"></label>
+        <label class="check"><input type="checkbox" class="f-current"> Current role</label>
+      </div>
+    </div>
+    <div class="field">
+      <label>What you did &mdash; one result per line<textarea class="f-bullets" placeholder="Start with a verb, end with a number if you can.
+e.g. Cut checkout errors by 30% by rebuilding the payment form"></textarea></label>
+    </div>
+  </div>
+</template>
+
+<template id="eduTemplate">
+  <div class="entry">
+    <button type="button" class="entry-remove">remove &times;</button>
+    <div class="row-2">
+      <div class="field"><label>Degree<input type="text" class="f-degree" placeholder="e.g. B.Tech, Computer Science"></label></div>
+      <div class="field"><label>Institution<input type="text" class="f-institution" placeholder="e.g. AMU, Aligarh"></label></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Location<input type="text" class="f-loc" placeholder="e.g. Aligarh, India"></label></div>
+      <div class="field"><label>Year<input type="text" class="f-year" placeholder="e.g. 2021 – 2025"></label></div>
+    </div>
+    <div class="field"><label>Grade / GPA (optional)<input type="text" class="f-grade" placeholder="e.g. 8.4 CGPA"></label></div>
+  </div>
+</template>
+
+<template id="projTemplate">
+  <div class="entry">
+    <button type="button" class="entry-remove">remove &times;</button>
+    <div class="field"><label>Title<input type="text" class="f-ptitle" placeholder="e.g. Bill-splitter"></label></div>
+    <div class="field"><label>Link (optional)<input type="text" class="f-plink" placeholder="e.g. github.com/you/project"></label></div>
+    <div class="field"><label>What it does<textarea class="f-pdesc" placeholder="One or two lines on what it does and what you built it with."></textarea></label></div>
+  </div>
+</template>
+
+<template id="certTemplate">
+  <div class="entry">
+    <button type="button" class="entry-remove">remove &times;</button>
+    <div class="row-2">
+      <div class="field"><label>Name<input type="text" class="f-cname" placeholder="e.g. AWS Certified Cloud Practitioner"></label></div>
+      <div class="field"><label>Issuer<input type="text" class="f-cissuer" placeholder="e.g. Amazon Web Services"></label></div>
+    </div>
+    <div class="field"><label>Year<input type="text" class="f-cyear" placeholder="e.g. 2024"></label></div>
+  </div>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
